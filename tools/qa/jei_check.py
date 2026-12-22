@@ -15,7 +15,6 @@ import base64
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -89,8 +88,6 @@ def start(task, mc, log):
 
 def window_manager():
     """26.3 opens its window through SDL3, which wants a window manager to map and focus it."""
-    if not shutil.which('openbox') and os.environ.get('GITHUB_ACTIONS'):
-        subprocess.run(['sudo', 'apt-get', 'install', '-y', '-q', 'openbox'], stdout=subprocess.DEVNULL, check=True)
     subprocess.Popen(['openbox'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

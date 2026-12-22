@@ -44,7 +44,7 @@ jobs:
           LOADER: ${{ matrix.loader }}
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libopenal1 > /dev/null
+          sudo apt-get install -y -q xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libopenal1 > /dev/null
           Xvfb :1 -screen 0 1920x1080x24 +extension GLX > /tmp/xvfb.log 2>&1 &
           chmod +x "$MC/gradlew"
           python3 tools/qa/jei_check.py --mc "$MC" --loader "$LOADER"
