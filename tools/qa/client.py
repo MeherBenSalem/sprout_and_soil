@@ -46,7 +46,7 @@ class Session:
 
     # Client side
     def xdo(self, *args):
-        subprocess.run(['xdotool', *args], env=self.env, check=False)
+        subprocess.run(['timeout', '20', 'xdotool', *args], env=self.env, check=False)
 
     def window(self):
         out = subprocess.run(['xdotool', 'search', '--name', 'Minecraft'], env=self.env, capture_output=True, text=True).stdout.split()
@@ -106,10 +106,12 @@ class Session:
         self.xdo('mousemove', *(['--window', w] if w else []), str(x), str(y))
 
     def size(self):
-        """Width and height of the game window's contents."""
-        out = subprocess.run(['xdotool', 'getwindowgeometry', '--shell', self.window() or '0'], env=self.env, capture_output=True, text=True).stdout
+        """Width and height of the game window's contents; of the whole display when the window can't be found by name."""
+        w = self.window()
+        command = ['getwindowgeometry', '--shell', w] if w else ['getdisplaygeometry', '--shell']
+        out = subprocess.run(['xdotool', *command], env=self.env, capture_output=True, text=True).stdout
         values = dict(line.split('=', 1) for line in out.splitlines() if '=' in line)
-        return int(values.get('WIDTH', 0)), int(values.get('HEIGHT', 0))
+        return int(values['WIDTH']), int(values['HEIGHT'])
 
     def hud(self, visible):
         if visible == self.hud_hidden:

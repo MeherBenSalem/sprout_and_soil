@@ -181,30 +181,41 @@ def main():
     check('JEI has the server\'s recipes, not its fallback', 'does not have JEI installed' not in text
           and 'none were usable' not in text and 'does not provide recipes' not in text)
 
-    # The pages, opened with the command JEI's own chat links run.
-    for command in (f'gamemode creative {PLAYER}', 'time set noon', 'weather clear', f'tp {PLAYER} 0.5 -60 0.5 0 0'):
+    # The pages: hold the item, open the inventory, point at its slot and press R (JEI's "show recipe" key).
+    # GUI scale 3, and both screens are 176x166 in the middle of the window.
+    width, height = s.size()
+    print(f'  window {width}x{height}', flush=True)
+    left, top = (width // 3 - 176) // 2, (height // 3 - 166) // 2
+    at = lambda x, y: ((left + x) * 3, (top + y) * 3)
+    for command in (f'gamemode survival {PLAYER}', 'time set noon', 'weather clear', f'tp {PLAYER} 0.5 -60 0.5 0 0'):
         c(command)
     time.sleep(8)
     for name, item in (('jei-cooking-pot', 'sprout_and_soil:tomato_soup'), ('jei-cutting-board', 'sprout_and_soil:minced_beef'),
                        ('jei-crafting', 'minecraft:crafting_table'), ('jei-mod-crafting', 'sprout_and_soil:cooking_pot')):
-        s.chat(f'/jei_internal_show v1:item_stack;{item}')
-        time.sleep(4)
+        c(f'item replace entity {PLAYER} hotbar.0 with {item}')
+        time.sleep(1)
+        s.key('e')
+        time.sleep(1.5)
+        s.move(*at(4, 160))
+        s.move(*at(16, 150))
+        time.sleep(1)
+        s.key('r')
+        time.sleep(3)
         picture(s, name)
+        s.key('Escape')  # back to the inventory
+        time.sleep(1)
         s.key('Escape')
         time.sleep(1)
-        s.move(5, 5)
+    c(f'clear {PLAYER}')
 
     # The pot's own screen: its arrow opens the pages.
-    c(f'setblock 0 -59 2 sprout_and_soil:cooking_pot', f'tp {PLAYER} 0.5 -60 0.5 0 20')
+    c('setblock 0 -59 2 sprout_and_soil:cooking_pot')
     s.tp(0.5, -60, 0.5, facing=(0.5, -58.7, 2.5))
     time.sleep(3)
     s.click(3)
     time.sleep(3)
     picture(s, 'pot-screen')
-    # GUI scale 3: a 176x166 screen in the middle of the window, the arrow at 89,26 (24x17).
-    width, height = s.size()
-    print(f'  window {width}x{height}', flush=True)
-    s.click(1, ((width // 3 - 176) // 2 + 89 + 12) * 3, ((height // 3 - 166) // 2 + 26 + 8) * 3)
+    s.click(1, *at(89 + 12, 26 + 8))
     time.sleep(4)
     picture(s, 'pot-arrow-clicked')
 
