@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Checks the JEI pages in a real game: a dev server without JEI, and a client with JEI (downloaded from Modrinth) that
-joins it. Used by .github/workflows/jei-check.yml; needs Xvfb on $DISPLAY, xdotool and ImageMagick.
+joins it. Used by .github/workflows/jei-check.yml; needs Xvfb on $DISPLAY, openbox, xdotool
+and ImageMagick.
 
   python3 tools/qa/jei_check.py --mc 26.3 --loader neoforge
 
@@ -14,6 +15,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -77,8 +79,19 @@ def start(task, mc, log):
     if 'Client' in task:
         # 26.3 opens its window through SDL3, which only finds a usable visual on Xvfb through EGL.
         env.update(LIBGL_ALWAYS_SOFTWARE='1', GALLIUM_DRIVER='llvmpipe', SDL_VIDEO_FORCE_EGL='1')
+        # Newer Fabric Loom starts the client on a virtual screen of its own when CI is set; keep it on $DISPLAY.
+        env.pop('CI', None)
+    else:
+        env.pop('DISPLAY', None)  # no server window
     return subprocess.Popen(['./gradlew', task, '--no-daemon'], cwd=ROOT / mc, env=env, stdin=subprocess.DEVNULL,
                             stdout=open(log, 'wb'), stderr=subprocess.STDOUT)
+
+
+def window_manager():
+    """26.3 opens its window through SDL3, which wants a window manager to map and focus it."""
+    if not shutil.which('openbox') and os.environ.get('GITHUB_ACTIONS'):
+        subprocess.run(['sudo', 'apt-get', 'install', '-y', '-q', 'openbox'], stdout=subprocess.DEVNULL, check=True)
+    subprocess.Popen(['openbox'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def read(path):
@@ -111,8 +124,9 @@ def expected(mc):
 
 def picture(s, name):
     shot = s.shot(LOGS / f'{name}.png')
-    subprocess.run(['convert', str(shot), '-gravity', 'center', '-crop', '1920x1000+0+0', '-resize', '1280x', '-quality', '80',
-                    str(LOGS / f'{name}.jpg')], check=True)
+    subprocess.run(['convert', str(shot), '-resize', '1280x', '-quality', '80', str(LOGS / f'{name}.jpg')], check=True)
+    colors = int(subprocess.run(['identify', '-format', '%k', str(shot)], capture_output=True, text=True, check=True).stdout)
+    check(f'the picture {name} shows the game', colors > 200, f'{colors} colors')
 
 
 def main():
@@ -142,6 +156,7 @@ def main():
         (client / 'config/fml.toml').write_text('earlyWindowControl = false\n')
     server_log, client_log = LOGS / 'server.log', LOGS / 'client.log'
 
+    window_manager()
     start(f':{args.loader}:runServer', args.mc, server_log)
     crashed = lambda log: 'BUILD FAILED' in read(log)
     if not wait_until(lambda: crashed(server_log) or 'RCON running' in read(server_log), 900) or crashed(server_log):
@@ -189,13 +204,15 @@ def main():
     s.click(3)
     time.sleep(3)
     picture(s, 'pot-screen')
-    # GUI scale 3 on 1920x1080: 640x360 units, a 176x166 screen, the arrow at 89,26 (24x17).
-    s.click(1, ((640 - 176) // 2 + 89 + 12) * 3, ((360 - 166) // 2 + 26 + 8) * 3)
+    # GUI scale 3: a 176x166 screen in the middle of the window, the arrow at 89,26 (24x17).
+    width, height = s.size()
+    print(f'  window {width}x{height}', flush=True)
+    s.click(1, ((width // 3 - 176) // 2 + 89 + 12) * 3, ((height // 3 - 166) // 2 + 26 + 8) * 3)
     time.sleep(4)
     picture(s, 'pot-arrow-clicked')
 
     check('the client is still online', PLAYER in c('list'))
-    text = read(client_log)
+    text = read(client_log).replace(str(ROOT), '<checkout>')  # its path holds the mod's name
     errors = [line for line in text.splitlines() if re.search(r'nightbeam|sprout_and_soil', line)
               and re.search(r'ERROR|WARN|Exception|Caught|\tat ', line)]
     check('no Sprout & Soil errors on the client', not errors, '\n'.join(errors[:6]))

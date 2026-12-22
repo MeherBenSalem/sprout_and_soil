@@ -50,7 +50,12 @@ class Session:
 
     def window(self):
         out = subprocess.run(['xdotool', 'search', '--name', 'Minecraft'], env=self.env, capture_output=True, text=True).stdout.split()
-        return out[-1] if out else None
+        # The dev server's own window ("Minecraft server") and 26.3's hidden helper window match the search too.
+        for w in reversed(out):
+            name = subprocess.run(['xdotool', 'getwindowname', w], env=self.env, capture_output=True, text=True).stdout
+            if 'Minecraft server' not in name and 'Hidden Utility' not in name:
+                return w
+        return None
 
     def focus(self):
         w = self.window()
@@ -88,15 +93,23 @@ class Session:
             self.xdo('keyup', 'shift')
 
     def click(self, button=1, x=None, y=None):
-        self.focus()
+        """x and y are pixels inside the game window."""
         if x is not None:
-            self.xdo('mousemove', str(x), str(y))
+            self.move(x, y)
             time.sleep(0.1)
+        else:
+            self.focus()
         self.xdo('click', str(button))
 
     def move(self, x, y):
-        self.focus()
-        self.xdo('mousemove', str(x), str(y))
+        w = self.focus()
+        self.xdo('mousemove', *(['--window', w] if w else []), str(x), str(y))
+
+    def size(self):
+        """Width and height of the game window's contents."""
+        out = subprocess.run(['xdotool', 'getwindowgeometry', '--shell', self.window() or '0'], env=self.env, capture_output=True, text=True).stdout
+        values = dict(line.split('=', 1) for line in out.splitlines() if '=' in line)
+        return int(values.get('WIDTH', 0)), int(values.get('HEIGHT', 0))
 
     def hud(self, visible):
         if visible == self.hud_hidden:
