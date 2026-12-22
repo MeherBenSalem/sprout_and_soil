@@ -249,7 +249,7 @@ const assets = {
     points: [`${LOADERS.join(', ')} on Minecraft ${VERSIONS.map((v) => v.minecraft).join(', ').replace(/, ([^,]+)$/, ' and $1')}`,
       'Vanilla crop blocks: bone meal, bees, villagers and farming add-ons just work',
       'Convention tags (<b class="hi">c:crops/*</b>, <b class="hi">c:seeds/*</b>, knives, foods; <b class="hi">forge:</b> on 1.20.1)',
-      '<b class="hi">JEI</b> shows every cooking pot and cutting board recipe (1.20.1 and 1.21.1)', 'Recipes, heat sources and drops are data: tune them with a datapack'],
+      '<b class="hi">JEI</b> shows every cooking pot and cutting board recipe', 'Recipes, heat sources and drops are data: tune them with a datapack'],
     art: `<div style="position:relative">${photo(region('kitchen.jpg', 0, 40, 1920, 1040, 900), { tilt: -1 })}</div>
       <div style="margin-top:40px">${stats([['Loaders', LOADERS.length], ['Versions', VERSIONS.length], ['Crops', '40'], ['Items', ALL_ITEMS.length]])}</div>` }),
 };

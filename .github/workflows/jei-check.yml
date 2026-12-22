@@ -1,0 +1,50 @@
+# Opens the JEI pages in a real client on 26.2 and 26.3, joined to a server without JEI, by hand:
+#   gh workflow run jei-check.yml            both versions, both loaders
+#   gh workflow run jei-check.yml -f mc=26.3 one Minecraft version
+# The checks and the pictures of the pages are in each job's log (tools/qa/jei_check.py). Never publishes.
+
+name: JEI check
+
+on:
+  workflow_dispatch:
+    inputs:
+      mc:
+        description: "Only this Minecraft version (26.2 or 26.3); empty = both"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  game:
+    name: JEI, ${{ matrix.loader }} ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ["26.2", "26.3"]
+        loader: [fabric, neoforge]
+    env:
+      DISPLAY: ":1"
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ !inputs.mc || inputs.mc == matrix.mc }}
+      - uses: actions/setup-java@v4
+        if: ${{ !inputs.mc || inputs.mc == matrix.mc }}
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        if: ${{ !inputs.mc || inputs.mc == matrix.mc }}
+      - name: Open the JEI pages in the game
+        if: ${{ !inputs.mc || inputs.mc == matrix.mc }}
+        env:
+          MC: ${{ matrix.mc }}
+          LOADER: ${{ matrix.loader }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libopenal1 > /dev/null
+          Xvfb :1 -screen 0 1920x1080x24 +extension GLX > /tmp/xvfb.log 2>&1 &
+          chmod +x "$MC/gradlew"
+          python3 tools/qa/jei_check.py --mc "$MC" --loader "$LOADER"

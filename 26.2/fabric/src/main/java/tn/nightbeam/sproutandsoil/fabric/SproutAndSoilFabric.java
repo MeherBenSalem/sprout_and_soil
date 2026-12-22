@@ -1,10 +1,14 @@
 package tn.nightbeam.sproutandsoil.fabric;
 
+import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -21,6 +25,7 @@ import tn.nightbeam.sproutandsoil.SproutAndSoil;
 import tn.nightbeam.sproutandsoil.content.Content;
 import tn.nightbeam.sproutandsoil.content.ContentManifest;
 import tn.nightbeam.sproutandsoil.farming.CropHarvesting;
+import tn.nightbeam.sproutandsoil.registry.ModRecipes;
 
 /** Villager and wandering trader trades are not offered on Minecraft 26.x. */
 public class SproutAndSoilFabric implements ModInitializer {
@@ -32,7 +37,25 @@ public class SproutAndSoilFabric implements ModInitializer {
         registerWorldgen();
         registerCompostables();
         registerLootInjections();
+        registerRecipeSync();
         UseBlockCallback.EVENT.register(CropHarvesting::onUseBlock);
+    }
+
+    /**
+     * Sends recipes to clients that have JEI: the server prepares them and each client asks only for the ones it
+     * registered. JEI stops showing its built-in vanilla recipes as soon as a server sends it any recipe, so the vanilla
+     * ones go along; otherwise crafting would vanish from JEI on servers that have Sprout & Soil but not JEI.
+     */
+    private static void registerRecipeSync() {
+        FabricLoader loader = FabricLoader.getInstance();
+        if (loader.getEnvironmentType() == EnvType.CLIENT && !loader.isModLoaded("jei")) {
+            return;
+        }
+        RecipeSynchronization.synchronizeRecipeSerializer(ModRecipes.COOKING_SERIALIZER.get());
+        RecipeSynchronization.synchronizeRecipeSerializer(ModRecipes.CUTTING_SERIALIZER.get());
+        BuiltInRegistries.RECIPE_SERIALIZER.entrySet().stream()
+                .filter(entry -> entry.getKey().identifier().getNamespace().equals(Identifier.DEFAULT_NAMESPACE))
+                .forEach(entry -> RecipeSynchronization.synchronizeRecipeSerializer(entry.getValue()));
     }
 
     /** Grass has a small chance to drop temperate seeds (NeoForge uses a global loot modifier for the same table). */

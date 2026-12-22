@@ -26,8 +26,6 @@ const MOD_TITLE = "Sprout & Soil";
 const DEFAULT_JAR_DIR = path.join(ROOT, "releases");
 const RELEASE_STATE_PATH = path.join(ROOT, ".release-upload-state.json");
 
-/** JEI integration ships only for 1.20.1 and 1.21.1 (the 26.x jars have no JEI plugin). */
-const JEI_GAMES = new Set(["1.20.1", "1.21.1"]);
 const CURSEFORGE_LOADER_IDS = { fabric: 7499, forge: 7498, neoforge: 10150 };
 
 /** Minecraft version of each version root and the loaders it builds (NightBeam convention: 8 jars). */
@@ -136,8 +134,9 @@ function recordUpload(state, platform, version, jar, remoteId) {
 function curseForgeRelations(jar) {
   const projects = [];
   if (jar.loader === "fabric") projects.push({ slug: "fabric-api", type: "requiredDependency" });
-  if (JEI_GAMES.has(jar.game)) projects.push({ slug: "jei", type: "optionalDependency" });
-  return projects.length ? { projects } : undefined;
+  // Every jar has the JEI plugin.
+  projects.push({ slug: "jei", type: "optionalDependency" });
+  return { projects };
 }
 
 const versionLabel = (version, jar) => `${version} · ${jar.loader} · ${jar.game}`;

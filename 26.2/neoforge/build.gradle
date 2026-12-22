@@ -24,6 +24,12 @@ neoForge {
             this.file('runs/server').createParentDirectories()
             gameDirectory = this.mkdir(this.file('runs/server'))
         }
+        // QA client: joins a dev server on localhost straight away (see tools/qa/jei_check.py).
+        joinClient {
+            client()
+            gameDirectory = project.file('runs/client')
+            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565', '--username', 'Farmer', '--width', '1920', '--height', '1080'
+        }
         // ./gradlew :neoforge:runGameTestServer runs the shared tests and stops the server.
         gameTestServer {
             type = 'gameTestServer'
@@ -35,6 +41,10 @@ neoForge {
             sourceSet sourceSets.main
         }
     }
+}
+
+dependencies {
+    compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}")
 }
 
 // Implement mcgradleconventions loader attribute

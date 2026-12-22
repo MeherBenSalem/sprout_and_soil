@@ -13,6 +13,18 @@ java {
     withJavadocJar()
 }
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'BlameJared'
+                url = 'https://maven.blamejared.com'
+            }
+        }
+        filter { includeGroup('mezz.jei') }
+    }
+}
+
 tasks.withType(Jar).configureEach {
     from(rootProject.file('../LICENSE')) {
         rename { "${it}_${mod_id}" }

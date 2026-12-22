@@ -62,8 +62,8 @@ copy and artwork live in [`marketing/`](marketing/README.md).*
 - Convention tags (`c:crops/*`, `c:seeds/*`, `c:foods/*`, `c:tools/knife`, `c:drinks`) for cross-mod recipes;
   on 1.20.1 also the Forge-style `forge:crops/*`, `forge:seeds/*`, `forge:vegetables`, `forge:tools/knives`.
 - Compostable produce, villager-plantable seeds, bee pollination, Fortune and Silk Touch support.
-- **JEI** integration for cooking pot and cutting board recipes (also picked up by EMI/REI JEI compat layers) on
-  1.20.1 and 1.21.1.
+- **JEI** integration for cooking pot and cutting board recipes (also picked up by EMI/REI JEI compat layers).
+  On 26.2 and 26.3 the server sends the recipes itself, so JEI is only needed on the client.
 - Advancement tree with 18 goals, from your first seed to *Master Gardener* and *Gourmet*.
 
 ## Supported versions
@@ -75,7 +75,7 @@ copy and artwork live in [`marketing/`](marketing/README.md).*
 | `26.2/` | 26.2 | Fabric (Loader ≥ 0.20.1, Fabric API), NeoForge ≥ 26.2.0.93 | 25 |
 | `26.3/` | 26.3 | Fabric (Loader ≥ 0.20.1, Fabric API), NeoForge ≥ 26.3.0.97 | 25 |
 
-On 26.2 and 26.3 there is no JEI integration and the mod adds no villager or wandering trader trades; the mortar
+On 26.2 and 26.3 the mod adds no villager or wandering trader trades, and the mortar
 recipes are plain shapeless crafting recipes there. Everything else is the same on all four versions.
 
 > **1.0 is a breaking update.** Blocks and items from 0.x (`*_plant_stage_*`, `letuce`) no longer exist;
@@ -116,6 +116,7 @@ cd 1.21.1 && ./gradlew :fabric:runGametest :neoforge:runGameTestServer   # in-wo
 cd 1.20.1 && ./gradlew :fabric:runGametest :forge:runGameTestServer      #  cooking pot, cutting board, mortar,
 cd 26.3 && ./gradlew :fabric:runGametest :neoforge:runGameTestServer     #  fruit, pies, sprinkler, enchanting...;
                                                                          #  the same for 26.2)
+gh workflow run jei-check.yml             # opens the JEI pages in a real 26.2 and 26.3 client (tools/qa/jei_check.py)
 tools/qa/prod_server.sh 1.20.1 forge      # boots the built release jar on a real dedicated server (downloads the
                                           #  loader / Fabric API) and fails on any mod, mixin or data error
 tools/qa/client_boot.sh 1.20.1 forge      # dev client on a virtual display (Xvfb): loads a world full of the

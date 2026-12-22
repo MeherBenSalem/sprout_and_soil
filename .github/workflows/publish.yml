@@ -7,7 +7,7 @@
 #   3. a build from source: ./gradlew buildAll (the workspaces and VERSION must be at <version>).
 # The run fails unless all 8 are found: 1.20.1 Fabric + Forge; 1.21.1, 26.2 and 26.3 Fabric + NeoForge.
 # scripts/upload_platforms.mjs reads loader + Minecraft version from each jar name, uploads it with Fabric API as a
-# required dependency on Fabric (JEI optional on 1.20.1 and 1.21.1), and takes the release notes from this
+# required dependency on Fabric and JEI as an optional one, and takes the release notes from this
 # version's section of CHANGELOG.md.
 #
 # Same-day guard (NightBeam convention): scripts/same_day_guard.mjs stops the run if this mod already had a

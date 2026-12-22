@@ -21,7 +21,7 @@ server and clients · Fabric API is all you need on Fabric
 - **150+ foods and drinks**, including pies, pizza and cakes you place and share, and three new effects
 - **Watering cans, sprinklers, sickles, fertilizer and scarecrows** to run a bigger farm
 - **Wild gardens** in six climates, seeds from grass, and new farmer and wandering trader offers (1.20.1 and 1.21.1)
-- **23 produce crates**, an advancement tree, convention tags and JEI support (JEI on 1.20.1 and 1.21.1)
+- **23 produce crates**, an advancement tree, convention tags and JEI support
 
 > **1.0 is a complete rewrite.** The 0.x blocks and items (`*_plant_stage_*`, `letuce`) no longer exist, so start a
 > new world or expect them to disappear from an old one.
@@ -127,7 +127,7 @@ plates, mugs and bottles come back when you finish a dish or drink.
 
 ![Plays well with others](https://raw.githubusercontent.com/MeherBenSalem/sprout_and_soil/main/marketing/images/card-compat.png)
 
-- **JEI** (optional, 1.20.1 and 1.21.1) shows every cooking pot and cutting board recipe, with the pot and the board
+- **JEI** (optional) shows every cooking pot and cutting board recipe, with the pot and the board
   as catalysts.
 - **Convention tags** so recipes from other mods accept our produce: `c:crops/*`, `c:seeds/*`, `c:foods/*`,
   `c:tools/knife` and `c:drinks`, plus `forge:crops/*`, `forge:seeds/*`, `forge:vegetables`, `forge:fruits` and
@@ -143,12 +143,12 @@ Pick the file that matches **both** your Minecraft version and your loader:
 
 | Minecraft | Fabric (needs Fabric API) | Forge / NeoForge |
 |-----------|---------------------------|------------------|
-| 1.20.1 | `sprout_and_soil-fabric-1.20.1-1.0.2.jar` | `sprout_and_soil-forge-1.20.1-1.0.2.jar` (Forge 47.4.0+) |
-| 1.21.1 | `sprout_and_soil-fabric-1.21.1-1.0.2.jar` | `sprout_and_soil-neoforge-1.21.1-1.0.2.jar` (NeoForge 21.1.80+) |
-| 26.2 | `sprout_and_soil-fabric-26.2-1.0.2.jar` | `sprout_and_soil-neoforge-26.2-1.0.2.jar` (NeoForge 26.2.0.93+) |
-| 26.3 | `sprout_and_soil-fabric-26.3-1.0.2.jar` | `sprout_and_soil-neoforge-26.3-1.0.2.jar` (NeoForge 26.3.0.97+) |
+| 1.20.1 | `sprout_and_soil-fabric-1.20.1-1.1.0.jar` | `sprout_and_soil-forge-1.20.1-1.1.0.jar` (Forge 47.4.0+) |
+| 1.21.1 | `sprout_and_soil-fabric-1.21.1-1.1.0.jar` | `sprout_and_soil-neoforge-1.21.1-1.1.0.jar` (NeoForge 21.1.80+) |
+| 26.2 | `sprout_and_soil-fabric-26.2-1.1.0.jar` | `sprout_and_soil-neoforge-26.2-1.1.0.jar` (NeoForge 26.2.0.93+) |
+| 26.3 | `sprout_and_soil-fabric-26.3-1.1.0.jar` | `sprout_and_soil-neoforge-26.3-1.1.0.jar` (NeoForge 26.3.0.97+) |
 
-Install it on the server and on every client. JEI is optional (1.20.1 and 1.21.1).
+Install it on the server and on every client. JEI is optional and only needed on the client.
 
 ![FAQ](https://raw.githubusercontent.com/MeherBenSalem/sprout_and_soil/main/marketing/images/header-faq.png)
 
@@ -157,7 +157,7 @@ and 1.21.1) trade with farmer villagers and wandering traders. Garlic, onions, s
 beans and peppercorns are planted directly, like potatoes.
 
 **Why is my cooking pot not cooking?** It needs heat directly below it (see the flame in its screen) and, for many
-dishes, the right container in the container slot. JEI (on 1.20.1 and 1.21.1) shows exactly what each dish needs.
+dishes, the right container in the container slot. JEI shows exactly what each dish needs.
 
 **Does it work with other farming and cooking mods?** Yes. Crops are vanilla crop blocks, so harvesting add-ons,
 bone meal and villagers handle them, and the convention tags let other mods' recipes use our produce.

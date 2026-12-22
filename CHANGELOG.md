@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — JEI on Minecraft 26.2 and 26.3
+
+### Added
+- Minecraft 26.2 and 26.3: JEI shows every cooking pot and cutting board recipe, as it already does on 1.20.1 and
+  1.21.1. Click the arrow in the cooking pot to open its recipes. Works on Fabric and NeoForge.
+- On those versions the server sends its recipes to JEI by itself, so JEI is only needed on the client.
+
+### Notes
+- Nothing changes on Minecraft 1.20.1 (Fabric, Forge) or 1.21.1 (Fabric, NeoForge).
+
 ## 1.0.2 — Fixes for Minecraft 26.2 and 26.3
 
 ### Fixed
